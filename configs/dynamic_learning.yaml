@@ -1,0 +1,94 @@
+# 动态障碍物学习配置
+# 让 DreamerV3 真正学会预测和避开动态障碍物
+
+task:
+  name: "dynamic_obstacle_navigation"
+  goal_threshold: 0.8
+  max_steps: 500
+
+robot:
+  namespace: "j100_0000"
+  max_linear_vel: 0.2
+  max_angular_vel: 0.4
+  control_freq: 10
+
+# ============ 时序观测配置 ============
+# 这是让模型学习动态的关键！
+temporal:
+  mode: "frame_stack"         # 使用帧堆叠
+  stack_size: 3               # 堆叠 3 帧 (t-2, t-1, t)
+  # 可选模式:
+  # - "single": 单帧（原始，无动态感知）
+  # - "frame_stack": 帧堆叠（推荐，简单有效）
+  # - "rgb_motion": RGB + 运动差分图
+  # - "full": 帧堆叠 + 运动差分（最丰富）
+
+perception:
+  enable_yolo: true
+  yolo_model: "yolov8n.pt"
+  target_classes: ["person"]   # 检测行人
+  confidence_threshold: 0.4
+  
+  enable_aruco: true
+  aruco_dictionary: "4x4_50"
+  aruco_target_ids: [0]
+  
+  enable_depth: true
+  max_depth_range: 8.0
+
+# 奖励配置 - 针对动态场景优化
+reward:
+  # 目标导航
+  distance_scale: 5.0
+  progress_bonus: 1.0
+  goal_reward: 100.0
+  goal_threshold: 0.5
+  
+  # 时间
+  time_penalty: 0.005
+  no_target_penalty: 0.1
+  
+  # 静态障碍物
+  obstacle_penalty_scale: 3.0
+  min_safe_distance: 0.6
+  collision_penalty: 50.0
+  collision_distance: 0.3
+  
+  # 动态障碍物（行人）- 更严格
+  person_safe_distance: 1.5      # 对人保持更大距离
+  person_penalty_scale: 8.0      # 更重的惩罚
+  person_collision_penalty: 150.0
+  person_detected_caution: 0.3   # 看到人就小心
+
+  # 朝向
+  heading_reward_scale: 0.3
+
+collect:
+  episodes: 50                   # 需要更多数据来学习动态
+  max_steps: 500
+
+# ============ 数据收集建议 ============
+# 
+# 为了让模型学会动态避障，收集数据时需要：
+#
+# 1. 多样的行人运动模式：
+#    - 人从前方走来
+#    - 人从侧面穿过
+#    - 人突然停下
+#    - 人改变方向
+#    - 多人同时出现
+#
+# 2. 不同速度：
+#    - 缓慢行走
+#    - 正常行走
+#    - 快速行走
+#
+# 3. 演示避让行为：
+#    - 减速等待
+#    - 绕行避让
+#    - 停车等人走过
+#
+# 4. 数据量要求：
+#    - 至少 50 个回合
+#    - 每个回合包含动态障碍物交互
+#    - 成功避让的轨迹

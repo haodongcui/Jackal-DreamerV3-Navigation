@@ -1,0 +1,12 @@
+meta:
+  auto_update: false
+  coordinate_frame: odom
+  last_modified: null
+relations: {}
+targets:
+  0:
+    position: [0.0, 0.0]
+    last_updated: null
+  1:
+    position: [1.0, 0.0]
+    last_updated: null

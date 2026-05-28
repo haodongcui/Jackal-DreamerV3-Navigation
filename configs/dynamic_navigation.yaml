@@ -1,0 +1,68 @@
+# 动态避障导航配置
+# 支持在有行人走动的环境中导航
+
+task:
+  name: "dynamic_navigation"
+  goal_threshold: 0.8
+  max_steps: 500
+
+robot:
+  namespace: "j100_0000"
+  max_linear_vel: 0.15        # 降低速度，给更多反应时间
+  max_angular_vel: 0.3
+  control_freq: 10
+
+# 感知配置 - 同时检测目标和行人
+perception:
+  # YOLO 检测行人
+  enable_yolo: true
+  yolo_model: "yolov8n.pt"
+  target_classes: ["person"]   # 检测行人作为动态障碍物
+  confidence_threshold: 0.4
+  yolo_device: "auto"
+  
+  # ArUco 检测目标点
+  enable_aruco: true
+  aruco_dictionary: "4x4_50"
+  aruco_target_ids: [0]
+  
+  # 深度处理
+  enable_depth: true
+  max_depth_range: 8.0         # 缩小范围，关注近处
+  min_depth_range: 0.2
+
+# 动态避障奖励配置
+reward:
+  # 距离奖励
+  distance_scale: 5.0
+  progress_bonus: 1.0
+  goal_reward: 100.0
+  goal_threshold: 0.5
+  
+  # 时间惩罚（鼓励效率但不要太激进）
+  time_penalty: 0.005
+  no_target_penalty: 0.1
+  
+  # 障碍物惩罚（对动态障碍物更敏感）
+  obstacle_penalty_scale: 5.0    # 增强障碍物惩罚
+  min_safe_distance: 0.8         # 增大安全距离（给更多反应时间）
+  collision_penalty: 100.0
+  collision_distance: 0.4        # 增大碰撞判定距离
+  
+  # 动态障碍物特殊惩罚
+  person_detected_caution: 0.5   # 检测到人时的额外谨慎惩罚
+  person_too_close_penalty: 20.0 # 人太近时的额外惩罚
+  person_safe_distance: 1.2      # 对人保持更大距离
+  
+  # 朝向
+  heading_reward_scale: 0.3
+
+# 数据收集配置
+collect:
+  episodes: 30
+  max_steps: 500
+  
+  # 动态场景建议：
+  # 1. 收集时让人在环境中随机走动
+  # 2. 演示主动避让行人的行为
+  # 3. 包含人从不同方向接近的场景

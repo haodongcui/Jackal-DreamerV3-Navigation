@@ -1,0 +1,91 @@
+# ============================================================
+# 多目标避障导航配置
+# 单导航模型 + 目标调度器方案
+# ============================================================
+
+# 任务配置
+task:
+  name: "multi_target_navigation"
+  multi_target: true                          # 启用多目标模式
+  target_aruco_ids: [0, 1, 2, 3, 4]            # ArUco ID 序列，按顺序访问
+  goal_threshold: 0.5                          # 到达目标判定距离 (m)
+  loop_targets: false                          # 是否循环访问（完成后重来）
+  max_steps_per_target: 200000                 # 每个目标最大步数
+  max_steps: 200000                            # 整个任务最大步数
+
+# 机器人配置
+robot:
+  namespace: "j100_0000"
+  max_linear_vel: 0.15                         # 最大线速度 (m/s)
+  max_angular_vel: 0.3                         # 最大角速度 (rad/s)
+  control_freq: 10                             # 控制频率 (Hz)
+
+# 奖励函数配置
+reward:
+  # === 距离相关 ===
+  distance_scale: 5.0                          # 距离进步奖励系数 (Δd × scale)
+  progress_bonus: 1.0                          # 显著进步(>5cm)额外奖励
+  
+  # === 多目标奖励 ===
+  waypoint_reward: 50.0                        # 到达中间目标点奖励
+  final_goal_reward: 100.0                     # 到达最终目标额外奖励
+  all_targets_bonus: 200.0                     # 完成所有目标额外奖励
+  goal_threshold: 0.5                          # 到达判定距离 (m)
+  
+  # === 时间/效率惩罚 ===
+  time_penalty: 0.01                           # 每步时间惩罚
+  no_target_penalty: 0.1                       # 未检测到目标的惩罚
+  backtrack_penalty: 0.5                       # 回退惩罚（远离目标）
+  
+  # === 障碍物相关 ===
+  obstacle_penalty_scale: 2.0                  # 接近障碍物惩罚系数
+  min_safe_distance: 0.5                       # 安全距离阈值 (m)
+  collision_penalty: 50.0                      # 碰撞惩罚
+  collision_distance: 0.3                      # 碰撞判定距离 (m)
+  
+  # === 朝向相关 ===
+  heading_reward_scale: 0.5                    # 朝向对齐奖励系数
+  smooth_turn_bonus: 0.1                       # 平滑转向奖励
+
+# 感知配置
+perception:
+  # ArUco 检测（多目标导航核心）
+  enable_aruco: true
+  aruco_dictionary: "DICT_4X4_50"
+  aruco_target_ids: [0, 1, 2, 3, 4]            # 与 task.target_aruco_ids 一致
+  
+  # YOLO 检测（障碍物感知）
+  enable_yolo: false                           # 是否启用 YOLO（可选）
+  yolo_model: "yolov8n.pt"
+  target_classes: []                           # 空=检测所有类别
+  confidence_threshold: 0.5
+  
+  # 深度处理
+  enable_depth: true
+  max_depth_range: 10.0
+  min_depth_range: 0.1
+  
+  # 图像尺寸
+  image_width: 640
+  image_height: 480
+
+# 数据收集配置
+collect:
+  save_dir: ""                                 # 为空时使用默认目录
+  episodes: 50                                 # 收集回合数
+  max_steps: 200000                            # 单回合最大步数
+
+# 推理配置
+inference:
+  checkpoint: ""
+  gpu_mem_fraction: 0.3
+  deterministic: true
+  start_paused: true                           # 启动时暂停
+
+# ZMQ 通信配置
+zmq:
+  obs_port: 5555
+  action_port: 5556
+  control_port: 5557
+  host: "localhost"
+  timeout_ms: 30000

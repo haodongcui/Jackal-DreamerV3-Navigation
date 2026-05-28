@@ -1,0 +1,14 @@
+# ROS2 功能包内配置（与项目配置保持同步）
+# 这里可以覆盖项目级别的配置
+
+robot:
+  namespace: j100_0000
+  max_linear_vel: 1.2
+  max_angular_vel: 2.0
+  control_freq: 10
+
+task:
+  name: navigation
+  goal_position: [3.5, 3.5]
+  goal_threshold: 0.8
+  max_steps: 500

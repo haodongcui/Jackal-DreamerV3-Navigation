@@ -1,0 +1,2 @@
+# Keep generated data, checkpoints, and model weights out of Git.
+# Use external storage or scripts/sync.sh for private artifact transfer.

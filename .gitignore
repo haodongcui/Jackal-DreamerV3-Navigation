@@ -1,0 +1,60 @@
+# Python virtual environments
+.venv/
+.venv_310/
+.venv_311/
+
+# Local environment and credentials
+.env
+.env.*
+!.env.example
+
+# Python cache and test artifacts
+__pycache__/
+**/__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+test/
+
+# ROS2/colcon build artifacts
+build/
+install/
+log/
+**/build/
+**/install/
+**/log/
+
+# Data, checkpoints, and generated outputs
+output/
+output-analysis/
+runs/
+checkpoints/
+*.pkl
+*.bag
+*.db3
+*.mcap
+*.mp4
+*.avi
+*.mov
+*.jsonl
+events.out.tfevents.*
+
+# Model weights and exported models
+yolo/weights/
+*.pt
+*.pth
+*.onnx
+*.ckpt
+
+# Deployment-specific target map. Use target_positions.example.yaml instead.
+configs/target_positions.yaml
+
+# Temporary files
+*.tmp
+*.log
+*.swp
+*.swo
+
+# Legacy/private scratch space
+mess/
